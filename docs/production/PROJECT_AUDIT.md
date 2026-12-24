@@ -1,0 +1,16 @@
+# VCamp — Complete Project Technical Audit
+
+## 1. Audited Architecture Overview
+- **Backend (`backend/`)**: FastAPI + SQLAlchemy 2.x + Pydantic v2 + Argon2 password hashing + PyJWT bearer auth + SQLite (development/testing) & PostgreSQL via `psycopg` + Alembic (production).
+- **HR & Employee Web Console (`dashboard/`)**: React 18 + Vite + Tailwind CSS + Zustand. Role-gated via `EMPLOYEE` vs `ADMIN`/`SUPER_ADMIN`.
+- **Windows Desktop Companion (`desktop/`)**: Tauri 2 (`vcamp-desktop` / `VDart Companion`) with Three.js/React-Three-Fiber 3D avatars (`vcamp_robot` & `athletic_man` GLB), Win32 `GetLastInputInfo` + `WM_POWERBROADCAST`/`WM_WTSSESSION_CHANGE`/`WM_QUERYENDSESSION`, tray autostart (`--minimized`), and offline encrypted/vaulted event sync queue.
+
+## 2. Issues Identified & Resolved During Audit
+1. **Unbounded File Upload Disk Write (`backend/app/services/companion_service.py`)**: `upload_3d_model` previously copied full file streams before checking `MAX_UPLOAD_SIZE_BYTES`. Replaced with 1 MB chunked streaming enforcement, path traversal `.resolve().is_relative_to()` check, and UUID-prefixed filenames.
+2. **Incomplete Dependencies (`backend/requirements.txt`)**: Missing `openpyxl` (Excel OT/question exports), `psycopg[binary]`, `alembic`, and `gunicorn`. Added all required production dependencies.
+3. **Production Database Safety (`backend/app/config.py`, `backend/app/database.py`)**: Production mode previously allowed falling back to SQLite and lacked PostgreSQL connection pooling or Alembic migrations. Enforced `RuntimeError` if `VCAMP_ENV=production` uses `sqlite://`, normalized `postgres://` URLs to `postgresql+psycopg://`, configured PostgreSQL pool sizing (`pool_size=10`, `max_overflow=20`, `pool_recycle=1800`, `pool_pre_ping=True`), and added Alembic revision `0001`.
+4. **OT & Overnight Shift Calculation (`backend/app/services/attendance_calculation_service.py`, `attendance_session_service.py`)**: Separated `late_minutes` from `overtime_minutes` (strictly post-shift verified non-sleep/non-lock active time), added overnight shift boundary attribution, policy rounding/minimum OT rules, and flagged crash-recovery post-shift events as `Needs Review`.
+5. **Browser Attendance Spoof Guard (`backend/app/services/device_registration_service.py`)**: Blocked `browser-preview-*` / non-hardware device fingerprints (`403`) so web sessions cannot act as workstation attendance.
+6. **Frontend Secret & URL Hardening (`desktop/src/stores/companionStore.ts`, `dashboard/src/services/apiClient.ts`, `desktop/src/services/apiClient.ts`, `dashboard/src/components/HRAttendanceModule.tsx`)**: Removed `VITE_GROQ_API_KEY` env embedding from frontend JS bundle; added production URL resolution supporting `VITE_API_BASE_URL` / `VITE_BACKEND_URL` / `VCAMP_API_BASE_URL` without `localhost` fallbacks in production builds; deduplicated HR OT export base URL calls.
+7. **Desktop Autostart & App Metadata (`desktop/src-tauri/tauri.conf.json`, `app_runtime.rs`)**: Updated `productName` and window title to `VDart Companion`, enabled NSIS + MSI bundle targets, and added one-time first-launch autostart initialization (`--minimized`) with tray toggle support.
+8. **Hot SQLite Backup Race (`backend/app/routers/system.py`)**: Upgraded dev backup from `shutil.copy2` to `sqlite3.Connection.backup()` and handled PostgreSQL mode cleanly.

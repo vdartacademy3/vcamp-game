@@ -1,0 +1,102 @@
+{
+  "name": "vcamp-desktop",
+  "private": true,
+  "version": "1.0.0",
+  "description": "VCamp — VDart Workplace 3D AI Desktop Companion",
+  "author": "VDart Digital",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "node ../scripts/node-mem-safe.mjs dev",
+    "electron:start": "electron .",
+    "electron:dev": "node ../scripts/node-mem-safe.mjs electron:dev",
+    "build": "node ../scripts/node-mem-safe.mjs build",
+    "electron:build": "node ../scripts/node-mem-safe.mjs electron:build",
+    "electron:build:win": "node ../scripts/node-mem-safe.mjs electron:build:win",
+    "preview": "node ../scripts/node-mem-safe.mjs preview",
+    "pack:dir": "node ../scripts/node-mem-safe.mjs pack:dir",
+    "dist:win": "node ../scripts/node-mem-safe.mjs dist:win"
+  },
+  "dependencies": {
+    "@react-three/drei": "^9.121.4",
+    "@react-three/fiber": "^8.17.14",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.474.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^3.0.1",
+    "three": "^0.172.0",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.7",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@types/three": "^0.171.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
+    "postcss": "^8.5.1",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7"
+  },
+  "build": {
+    "appId": "com.vcompanion.desktop",
+    "productName": "VCompanion",
+    "copyright": "Copyright © 2026 VDart Digital",
+    "electronLanguages": [
+      "en-US"
+    ],
+    "compression": "normal",
+    "directories": {
+      "buildResources": "build",
+      "output": "../release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "!electron/backendManager.cjs",
+      "!node_modules/**/*",
+      "!**/.env*",
+      "!**/*.db*"
+    ],
+    "extraResources": [
+      {
+        "from": "build",
+        "to": "icons",
+        "filter": [
+          "icon.ico",
+          "icon.png"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "VCompanion-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "differentialPackage": false,
+      "include": "build/installer.nsh",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "VCompanion",
+      "uninstallDisplayName": "VCompanion",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "VCompanion-Setup.exe"
+    }
+  }
+}

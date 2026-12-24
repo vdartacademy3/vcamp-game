@@ -1,0 +1,59 @@
+name: VDart Companion Windows Installer Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: 'Optional Central HR Backend API Base URL (e.g., https://api.yourcompany.com/api)'
+        required: false
+        type: string
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-windows:
+    name: Build VDart Companion Single Windows x64 Setup EXE
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Python Backend & PyInstaller Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt pyinstaller
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Run Backend & RBAC Verification Tests
+        run: |
+          python tests/test_attendance_system.py
+          python tests/test_employee_dashboard_rbac.py
+          python tests/test_backend_api.py
+
+      - name: Build Single Windows x64 Setup Installer
+        shell: pwsh
+        env:
+          VITE_API_BASE_URL: ${{ github.event.inputs.api_base_url || vars.VCAMP_API_BASE_URL }}
+          VCAMP_API_BASE_URL: ${{ github.event.inputs.api_base_url || vars.VCAMP_API_BASE_URL }}
+        run: |
+          & .\scripts\build_windows_installer.ps1 -ApiBaseUrl $env:VITE_API_BASE_URL
+
+      - name: Upload Single Production Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vdart-companion-windows-x64-setup
+          path: |
+            release/VDart-Companion-Setup-x64.exe
+            release/SHA256SUMS.txt

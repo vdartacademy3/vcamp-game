@@ -1,0 +1,42 @@
+**/target/
+node_modules/
+dist/
+dist-electron/
+/build/
+!desktop/build/
+.env
+.env.local
+API KEY.txt
+.pytest_cache/
+.test-*/
+LocalLow/
+__pycache__/
+*.pyc
+*.log
+backend/.vcamp_jwt_secret
+backend/logs/
+backend/backups/
+backend/dist/
+backend/build/
+backend/*.db*
+release/*.exe
+release/*.msi
+# Local environment secrets
+.env
+.env.*
+!.env.example
+desktop/.env.development
+
+# Temporary Electron test profiles and generated data
+tests/.tmp_electron_e2e/
+tests/.tmp_packaged_electron_data/
+tests/.tmp_*/
+
+# Dependencies
+node_modules/
+
+# Python cache
+__pycache__/
+*.pyc
+release/
+tests/.tmp_desktop_companion_bundle.mjs

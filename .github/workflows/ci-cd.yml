@@ -1,0 +1,111 @@
+name: VCamp Backend & Frontend CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-ci:
+    name: Backend Test & PostgreSQL Migration Check
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: vcamp_ci
+          POSTGRES_PASSWORD: vcamp_ci_password
+          POSTGRES_DB: vcamp_ci_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Syntax & compile check
+        run: python -m compileall -q backend/app
+
+      - name: Validate Alembic migrations against PostgreSQL 16 (production mode)
+        working-directory: backend
+        env:
+          VCAMP_ENV: production
+          VCAMP_DEBUG: '0'
+          VCAMP_JWT_SECRET: ci_ephemeral_test_secret_at_least_48_chars_long_123456
+          DATABASE_URL: postgresql+psycopg://vcamp_ci:vcamp_ci_password@localhost:5432/vcamp_ci_db
+        run: |
+          alembic upgrade head
+          alembic current
+
+      - name: Run automated backend test suites
+        run: |
+          python tests/test_attendance_system.py
+          python tests/test_employee_dashboard_rbac.py
+          python tests/test_hr_dashboard_question_engine.py
+
+  frontend-ci:
+    name: HR & Employee Dashboard Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: dashboard/package-lock.json
+
+      - name: Install & Typecheck Dashboard
+        working-directory: dashboard
+        run: |
+          npm ci
+          npx tsc --noEmit
+
+      - name: Build Production Bundle
+        working-directory: dashboard
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'https://api.example.com/api' }}
+          VITE_BACKEND_URL: ${{ vars.VITE_API_BASE_URL || 'https://api.example.com/api' }}
+        run: npm run build
+
+      - name: Verify no localhost URLs in production dashboard bundle
+        working-directory: dashboard
+        run: |
+          if grep -R "localhost:8000\|127.0.0.1:8000" dist/; then
+            echo "ERROR: Localhost API reference found in production dashboard bundle!"
+            exit 1
+          fi
+
+  deploy-production:
+    name: Production Deploy & Health Check
+    needs: [backend-ci, frontend-ci]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render Backend Deploy (if configured)
+        if: ${{ secrets.RENDER_DEPLOY_HOOK_URL != '' }}
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+
+      - name: Trigger Frontend Hosting Deploy Hook (if configured)
+        if: ${{ secrets.FRONTEND_DEPLOY_HOOK_URL != '' }}
+        run: curl -fsS -X POST "${{ secrets.FRONTEND_DEPLOY_HOOK_URL }}"
+
+      - name: Verify Live Backend Health Endpoint (if configured)
+        if: ${{ vars.LIVE_API_HEALTH_URL != '' }}
+        run: curl -fsS --retry 6 --retry-delay 10 "${{ vars.LIVE_API_HEALTH_URL }}"

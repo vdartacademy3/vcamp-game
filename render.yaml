@@ -1,0 +1,78 @@
+services:
+  - type: web
+    name: vcamp-backend
+    runtime: python
+    rootDir: backend
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health/ready
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: ENVIRONMENT
+        value: production
+      - key: VCAMP_ENV
+        value: production
+      - key: VCAMP_DEBUG
+        value: "0"
+      - key: VCAMP_EXPOSE_DOCS
+        value: "1"
+      - key: VCAMP_ENABLE_DEMO_ACCOUNTS
+        value: "1"
+      - key: VCAMP_DEMO_ADMIN_PASSWORD
+        value: admin123
+      - key: LOG_LEVEL
+        value: INFO
+      - key: VCAMP_DATA_DIR
+        value: /tmp/vcamp_data
+      - key: AI_PROVIDER
+        value: custom
+      - key: GEMMA_API_URL
+        value: http://54.253.20.59:8000
+      - key: GEMMA_API_KEY
+        sync: false
+      - key: CUSTOM_AI_BASE_URL
+        value: http://54.253.20.59:8000
+      - key: CUSTOM_AI_API_KEY
+        sync: false
+      - key: CUSTOM_AI_MODEL
+        value: gemma3:1b
+      - key: CUSTOM_AI_CONNECT_TIMEOUT
+        value: "10"
+      - key: CUSTOM_AI_TIMEOUT
+        value: "60"
+      - key: CUSTOM_AI_MAX_RETRIES
+        value: "2"
+      - key: CUSTOM_AI_MAX_CONCURRENCY
+        value: "6"
+      - key: CUSTOM_AI_PER_USER_CONCURRENCY
+        value: "2"
+      # Set your existing production PostgreSQL connection string (e.g. postgresql://...?sslmode=require)
+      - key: DATABASE_URL
+        sync: false
+      # Set your production Redis URL (redis://... or rediss://...) for distributed rate limiting
+      - key: REDIS_URL
+        sync: false
+      - key: VCAMP_JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        value: https://vdart-comp-five.vercel.app
+      - key: VCAMP_CORS_ORIGINS
+        value: https://vdart-comp-five.vercel.app,app://vcamp,tauri://localhost,https://tauri.localhost
+      - key: RATE_LIMIT_LOGIN
+        value: "5"
+      - key: RATE_LIMIT_REGISTER
+        value: "5"
+      - key: RATE_LIMIT_AI_CHAT
+        value: "20"
+      - key: RATE_LIMIT_SENTIMENT
+        value: "15"
+      - key: RATE_LIMIT_QUESTIONS
+        value: "10"
+      - key: RATE_LIMIT_AUDIO
+        value: "10"
+      - key: RATE_LIMIT_UPLOADS
+        value: "10"
+      - key: RATE_LIMIT_GENERAL
+        value: "60"

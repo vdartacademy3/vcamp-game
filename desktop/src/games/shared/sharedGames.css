@@ -1,0 +1,102 @@
+.vcamp-game-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 9999 !important;
+  border-radius: 0 !important;
+  border: none !important;
+}
+
+.vcamp-game-fullscreen .adventure-stage {
+  flex: 1 1 auto !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  min-height: 0 !important;
+}
+
+.vcamp-game-fullscreen .adventure-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+
+.vcamp-endless-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.vcamp-checkpoint-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  font-size: 9px;
+  font-weight: 600;
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.vcamp-top-scores {
+  margin-top: 5px;
+  padding: 5px 7px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  text-align: left;
+}
+
+.vcamp-top-scores-compact {
+  margin-top: 4px;
+  padding: 4px 6px;
+}
+
+.vcamp-top-scores-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #334155;
+  margin-bottom: 2px;
+}
+
+.vcamp-top-score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 5px;
+  border-radius: 6px;
+  font-size: 10px;
+  background: #ffffff;
+  border: 1px solid #f1f5f9;
+}
+
+.vcamp-top-score-highlight {
+  background: #eef2ff;
+  border-color: #a5b4fc;
+}
+
+.vcamp-session-expired-banner {
+  font-size: 10px;
+  font-weight: 700;
+  color: #0369a1;
+  background: #e0f2fe;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  padding: 4px 8px;
+  margin-top: 6px;
+}
